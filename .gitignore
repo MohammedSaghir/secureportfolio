@@ -1,0 +1,13 @@
+node_modules/
+dist/
+demo/
+.env
+.env.*
+!.env.example
+Atelier_SecurePortfolio_TBC.pdf
+Candidate_Dossier/
+*.enc
+*.hex
+*.zip
+*-identity.json
+*.wrap.json

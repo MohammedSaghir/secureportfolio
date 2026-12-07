@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b35">
+  <title>SecurePortfolio</title>
+  <script type="module" src="/src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">SP</span> SecurePortfolio</div>
+    <div class="network"><span></span><span id="network-label">Ethereum Sepolia</span></div>
+    <button id="connect" class="wallet" type="button">Connecter MetaMask</button>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <nav aria-label="Espaces de travail">
+        <button type="button" data-view="candidate" aria-current="page">Candidat</button>
+        <button type="button" data-view="recruiter">Recruteur</button>
+        <button type="button" data-view="verification">Vérification</button>
+      </nav>
+      <div class="sidebar-footer">SecurePortfolio<br><span>Atelier blockchain · ENIAD</span></div>
+    </aside>
+    <main>
+      <div id="wallet-status" class="message global-message" role="status" hidden></div>
+      <section id="candidate" class="view">
+        <div class="view-heading"><h1>Dossier de candidature</h1><p>Préparez vos justificatifs, publiez leur référence et gérez les accès des recruteurs.</p></div>
+        <div class="layout">
+          <article class="card">
+            <h2>Profil et justificatifs</h2>
+            <label class="file-label import-box">Importer un dossier <input id="folder" type="file" webkitdirectory multiple></label>
+            <div class="columns">
+              <label>Nom complet <input id="full-name" autocomplete="name"></label>
+              <label>Adresse électronique <input id="email" type="email" autocomplete="email"></label>
+            </div>
+            <label>Intitulé professionnel <input id="headline" placeholder="Élève ingénieur en réseaux et sécurité"></label>
+            <div class="columns">
+              <label>Formation <textarea id="education" rows="2"></textarea></label>
+              <label>Expérience et projets <textarea id="experience" rows="2"></textarea></label>
+            </div>
+            <div class="columns">
+              <label>Catégorie <select id="category"></select></label>
+              <label>Ajouter des PDF <input id="pdfs" type="file" multiple accept=".pdf,application/pdf"></label>
+            </div>
+            <span id="document-count" class="detail">Aucun PDF ajouté.</span>
+            <ul id="documents" class="documents"></ul>
+            <div class="actions"><button id="encrypt" class="primary" type="button">Chiffrer le dossier</button></div>
+          </article>
+          <article class="card">
+            <h2>Archive et publication</h2>
+            <dl id="archive-details" class="metadata" hidden></dl>
+            <div class="actions">
+              <button id="save-encrypted" type="button" disabled>Télécharger l’archive</button>
+              <button id="save-key" type="button" disabled>Sauvegarder la clé locale</button>
+            </div>
+            <details><summary>Importer une archive déjà chiffrée</summary>
+              <label>Fichier SPG1 <input id="candidate-encrypted" type="file" accept=".enc"></label>
+              <label>Clé locale pour le partage <input id="candidate-key-file" type="file" accept=".hex,text/plain"></label>
+            </details>
+            <details><summary>Envoyer vers Pinata</summary>
+              <label id="signed-field">URL d’envoi signée <input id="signed-url" type="password" autocomplete="off" placeholder="https://uploads.pinata.cloud/…"></label>
+              <button id="pin" type="button">Envoyer l’archive</button>
+            </details>
+            <label>CID IPFS <input id="cid" autocomplete="off" spellcheck="false" placeholder="bafy…"></label>
+            <div class="actions">
+              <button id="publish" type="button" class="primary">Publier la référence</button>
+              <button id="update" type="button">Publier une nouvelle version</button>
+            </div>
+            <div id="candidate-status" class="message" role="status" hidden></div>
+          </article>
+          <article class="card wide">
+            <h2>Autorisations et partage</h2>
+            <div class="columns">
+              <div>
+                <label>Adresse du recruteur <input id="recruiter-address" placeholder="0x…" spellcheck="false"></label>
+                <div class="actions">
+                  <button id="authorize" type="button" class="primary">Autoriser</button>
+                  <button id="revoke" type="button">Révoquer</button>
+                  <button id="permission" type="button">Vérifier l’autorisation</button>
+                </div>
+              </div>
+              <div>
+                <label>Clé publique signée du recruteur <input id="public-key-file" type="file" accept=".json"></label>
+                <button id="wrap" type="button">Exporter l’enveloppe de clé</button>
+              </div>
+            </div>
+            <div id="access-status" class="message" role="status" hidden></div>
+          </article>
+        </div>
+      </section>
+      <section id="recruiter" class="view" hidden>
+        <div class="view-heading"><h1>Consultation recruteur</h1><p>Demandez l’accès à un candidat et récupérez son dossier après vérification de l’empreinte.</p></div>
+        <div class="layout">
+          <article class="card">
+            <h2>Accès au dossier</h2>
+            <label>Adresse du candidat <input id="candidate-address" placeholder="0x…" spellcheck="false"></label>
+            <div class="actions">
+              <button id="request" type="button">Demander l’accès</button>
+              <button id="read" type="button" class="primary">Consulter le dossier</button>
+            </div>
+            <dl id="read-details" class="metadata" hidden></dl>
+            <div id="recruiter-status" class="message" role="status" hidden></div>
+          </article>
+          <article class="card">
+            <h2>Récupération et déchiffrement</h2>
+            <button id="identity" type="button">Générer ma clé publique signée</button>
+            <p class="detail">Transmettez ce fichier au candidat. Gardez cet onglet ouvert jusqu’à l’ouverture de l’enveloppe.</p>
+            <label>Enveloppe reçue du candidat <input id="envelope-file" type="file" accept=".json"></label>
+            <details><summary>Utiliser une clé AES transmise hors ligne</summary>
+              <label>Fichier de clé locale <input id="recruiter-key-file" type="file" accept=".hex,text/plain"></label>
+            </details>
+            <div class="actions"><button id="decrypt" type="button" class="primary">Vérifier et ouvrir le ZIP</button></div>
+            <div id="decrypt-status" class="message" role="status" hidden></div>
+          </article>
+        </div>
+      </section>
+      <section id="verification" class="view" hidden>
+        <div class="view-heading"><h1>Vérification d’intégrité</h1><p>Comparez le fichier chiffré à la référence Ethereum et consultez les versions autorisées.</p></div>
+        <div class="layout">
+          <article class="card">
+            <h2>Référence et fichier</h2>
+            <label>Adresse du candidat <input id="verify-address" placeholder="0x…" spellcheck="false"></label>
+            <label>Archive à contrôler (facultatif) <input id="verify-file" type="file" accept=".enc"></label>
+            <div class="actions">
+              <button id="verify" type="button" class="primary">Vérifier l’intégrité</button>
+              <button id="record" type="button">Journaliser le résultat</button>
+            </div>
+            <div id="verify-status" class="message" role="status" hidden></div>
+          </article>
+          <article class="card">
+            <h2>Résultat et historique</h2>
+            <dl id="verify-details" class="metadata" hidden></dl>
+            <p id="verify-empty" class="detail">Le CID, les empreintes et les versions apparaîtront après la vérification.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
